@@ -5,7 +5,7 @@ on:
   pull_request:
 
 jobs:
- python:
+  python:
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -30,7 +30,7 @@ jobs:
         working-directory: python-app
         run: pytest -v
 
-node:
+  node:
     runs-on: ubuntu-latest
     steps:
       - name: Récupérer le code
@@ -52,7 +52,7 @@ node:
         working-directory: node-app
         run: npm test
 
-java:
+  java:
     runs-on: ubuntu-latest
     steps:
       - name: Récupérer le code
@@ -71,7 +71,7 @@ java:
         working-directory: java-app
         run: mvn -B package
 
-php:
+  php:
     runs-on: ubuntu-latest
     steps:
       - name: Récupérer le code
@@ -94,14 +94,14 @@ php:
         working-directory: php-app
         run: vendor/bin/phpunit tests
 
-build:
+  build:
     needs: [python, node, java, php]
     runs-on: ubuntu-latest
     steps:
       - name: Build
         run: echo "Build réussi"
 
-deploy:
+  deploy:
     needs: build
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
