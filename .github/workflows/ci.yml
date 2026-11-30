@@ -26,3 +26,27 @@ jobs:
       - name: Lancer les tests pytest
         working-directory: python-app
         run: pytest -v
+
+
+
+  node:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+        
+      - name: Préparer la base PostgreSQL
+        run: bash db/setup.sh
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Installer les dépendances Node
+        working-directory: node-app
+        run: npm ci
+
+      - name: Lancer les tests Jest
+        working-directory: node-app
+        run: npm test
