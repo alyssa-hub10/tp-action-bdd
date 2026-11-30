@@ -92,7 +92,7 @@ jobs:
 
       - name: Lancer les tests PHPUnit
         working-directory: php-app
-        run: vendor/bin/phpunit 
+        run: vendor/bin/phpunit tests
 
   build:
     needs: [python, node, java, php]
