@@ -1,0 +1,17 @@
+name: DB Check
+
+on:
+  push:
+
+jobs:
+  db:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Préparer la base PostgreSQL
+        run: bash db/setup.sh
+
+      - name: Afficher le contenu de la table students
+        run: PGPASSWORD=postgres psql -h localhost -U postgres -d tp -c "SELECT * FROM students;"
