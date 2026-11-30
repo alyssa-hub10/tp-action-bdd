@@ -5,8 +5,11 @@ on:
   pull_request:
 
 jobs:
-  python:
+ python:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v4
@@ -14,10 +17,10 @@ jobs:
       - name: Préparer la base PostgreSQL
         run: bash db/setup.sh
 
-      - name: Installer Python 3.12
+      - name: Installer Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
 
       - name: Installer les dépendances Python
         working-directory: python-app
@@ -27,14 +30,12 @@ jobs:
         working-directory: python-app
         run: pytest -v
 
-
-
-  node:
+node:
     runs-on: ubuntu-latest
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v4
-        
+
       - name: Préparer la base PostgreSQL
         run: bash db/setup.sh
 
@@ -50,3 +51,64 @@ jobs:
       - name: Lancer les tests Jest
         working-directory: node-app
         run: npm test
+
+java:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Préparer la base PostgreSQL
+        run: bash db/setup.sh
+
+      - name: Installer Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Lancer les tests Maven
+        working-directory: java-app
+        run: mvn -B package
+
+php:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Préparer la base PostgreSQL
+        run: bash db/setup.sh
+
+      - name: Installer PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: pdo, pdo_pgsql
+
+      - name: Installer les dépendances PHP
+        working-directory: php-app
+        run: composer install --no-interaction
+
+      - name: Lancer les tests PHPUnit
+        working-directory: php-app
+        run: vendor/bin/phpunit tests
+
+build:
+    needs: [python, node, java, php]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build
+        run: echo "Build réussi"
+
+deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Déployer
+        env:
+          TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          echo "Déploiement en cours"
+          test -n "$TOKEN" && echo "Token présent"
